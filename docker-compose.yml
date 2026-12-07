@@ -1,4 +1,5 @@
 services:
+  # 1. Service Aplikasi Laravel (PHP 8.4 + Apache + Vite)
   app:
     build:
       context: .
@@ -16,23 +17,27 @@ services:
     networks:
       - laravel-net
 
+  # 2. Service Database MySQL 8.0 (otomatis membaca nilai dari .env)
   db:
     image: mysql:8.0
     container_name: rental-mysql-db
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: password_rental2026
-      MYSQL_DATABASE: sistem_rental_kendaraan
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-Rafllyno_245314038}
+      MYSQL_DATABASE: ${DB_DATABASE:-sistem_rental_kendaraan}
+      MYSQL_USER: ${DB_USERNAME:-rafllyno_245314038}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-Rafllyno_245314038}
     volumes:
       - laravel_mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword_rental2026"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u${DB_USERNAME:-rafllyno_245314038}", "-p${DB_PASSWORD:-Rafllyno_245314038}"]
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
       - laravel-net
 
+  # 3. Service phpMyAdmin (GUI Manajemen Database)
   db-admin:
     image: phpmyadmin:latest
     container_name: rental-phpmyadmin
