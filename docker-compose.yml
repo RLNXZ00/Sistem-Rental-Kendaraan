@@ -1,0 +1,57 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rental-laravel-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    ports:
+      - "8000:80"
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - laravel-net
+
+  db:
+    image: mysql:8.0
+    container_name: rental-mysql-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: password_rental2026
+      MYSQL_DATABASE: sistem_rental_kendaraan
+    volumes:
+      - laravel_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ppassword_rental2026"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - laravel-net
+
+  db-admin:
+    image: phpmyadmin:latest
+    container_name: rental-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - laravel-net
+
+volumes:
+  laravel_mysql_data:
+    driver: local
+
+networks:
+  laravel-net:
+    driver: bridge
